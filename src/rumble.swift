@@ -68,7 +68,7 @@ public class Rumble {
     
     public func getMainPage() async throws -> Any {
         try await fetchJSON(
-            from: "\(api)/homepage/layout",
+            from: "\(apiMain)/homepage/layout",
             queryParameters: ["stack": "three_or_four"]
             )
     }
