@@ -80,7 +80,7 @@ public class Rumble {
             )
     }
 
-    public func getVideoInfo(name: String = "video.autoplay", api: Int = 7, options: String = "video.full", tzo: String = "-300", tzi: Sting = "America/New_York",videoId: Int) async throws -> Any {
+    public func getVideoInfo(name: String = "video.autoplay", api: Int = 7, options: String = "video.full", tzo: String = "-300", tzi: String = "America/New_York",videoId: Int) async throws -> Any {
         try await fetchJSON(
             from: "\(api)",
             queryParameters: ["name": name,"api": String(api), "video_id": String(videoId),"options": options,"tzo": tzo, "tzi": tzi]
