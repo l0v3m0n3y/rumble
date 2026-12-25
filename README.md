@@ -6,7 +6,7 @@ import Foundation
 import rumble
 
 let rumbleCli = Rumble()
-let channelVideosList = try await rumbleCli.getChannelVideosList("_c7958618")
+let channelVideosList = try await rumbleCli.getChannelVideosList(creatorId: "_c7958618")
 print(channelVideosList)
 ```
 
