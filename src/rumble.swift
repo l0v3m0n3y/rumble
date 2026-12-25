@@ -75,21 +75,21 @@ public class Rumble {
     
     public func getChannelVideosList(name: String = "shorts.feed", offset: Int = 0, limit: Int = 7, apiType: Int = 7, options: String = "video.full,video.vertical_thumb,video.dthumbs", tzo: String = "-300", tzi: String = "America/New_York",creatorId: String) async throws -> Any {
         try await fetchJSON(
-            from: api,
+            from: "\(api)",
             queryParameters: ["name": name,"offset": String(offset), "limit": String(limit),"api": String(apiType), "creator_id": creatorId,"options": options,"tzo": tzo, "tzi": tzi]
             )
     }
 
     public func getVideoInfo(name: String = "video.autoplay", apiType: Int = 7, options: String = "video.full", tzo: String = "-300", tzi: String = "America/New_York",videoId: Int) async throws -> Any {
         try await fetchJSON(
-            from: api,
+            from: "\(api)",
             queryParameters: ["name": name,"api": String(apiType), "video_id": String(videoId),"options": options,"tzo": tzo, "tzi": tzi]
         )
     }
     
     public func getMyIp() async throws -> Any {
         try await fetchJSON(
-            from: apiPodscribe
+            from: "\(apiPodscribe)"
             )
     }
     
