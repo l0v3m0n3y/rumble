@@ -28,26 +28,6 @@ public enum HTTPMethod: String {
     case patch = "PATCH"
 }
 
-public enum RumbleError: Error, CustomStringConvertible {
-    case invalidURL(String)
-    case badResponse(url: URL, status: Int, contentType: String, encoding: String, body: String)
-
-    public var description: String {
-        switch self {
-        case .invalidURL(let string):
-            return "Invalid URL: \(string)"
-        case let .badResponse(url, status, contentType, encoding, body):
-            return """
-            Bad response
-            URL: \(url.absoluteString)
-            Status: \(status)
-            Content-Type: \(contentType)
-            Content-Encoding: \(encoding)
-            Body: \(body)
-            """
-        }
-    }
-}
 
 public class Rumble {
 
@@ -68,20 +48,15 @@ public class Rumble {
         ]
     }
 
-    private func fetchJSON(
-        from urlString: String,
-        method: HTTPMethod = .get,
-        body: Data? = nil,
-        queryParameters: [String: String]? = nil
-    ) async throws -> Any {
+
+    private func fetchJSON(from urlString: String,method: HTTPMethod = .get,body: Data? = nil,queryParameters: [String: String]? = nil) async throws -> Any {
         var urlComponents = URLComponents(string: urlString)
         if let queryParameters = queryParameters {
             urlComponents?.queryItems = queryParameters.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
         guard let url = urlComponents?.url else {
-            throw RumbleError.invalidURL(urlString)
+            throw NSError(domain: "Invalid URL", code: -1)
         }
-
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
         request.allHTTPHeaderFields = headers
@@ -89,23 +64,8 @@ public class Rumble {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-        let http = response as? HTTPURLResponse
-        let status = http?.statusCode ?? -1
-
-        if (200..<300).contains(status),
-           let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) {
-            return json
-        }
-
-        throw RumbleError.badResponse(
-            url: url,
-            status: status,
-            contentType: http?.value(forHTTPHeaderField: "Content-Type") ?? "-",
-            encoding: http?.value(forHTTPHeaderField: "Content-Encoding") ?? "-",
-            body: String(decoding: data.prefix(500), as: UTF8.self)
-        )
+        let (data, _) = try await URLSession.shared.data(for: request)
+        return try JSONSerialization.jsonObject(with: data)
     }
 
     public func getMainPage() async throws -> Any {
